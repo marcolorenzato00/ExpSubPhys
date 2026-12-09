@@ -1,0 +1,44 @@
+###################### COMMENTI SUL CODICE
+
+#Per visualizzare il contenuto del file data.root, nome ntupla: myTree
+root -l data.root
+.ls
+myTree->Print() print dell'elenco dei branch
+myTree->Draw("nomeBranch") disegna il contenuto
+
+#Struttura di ElabData.C
+myTree::Book() inizializza gli istogrammi
+myTree::Loop() fa il loop sugli eventi, li elabora, scrive nelle ntuple finali gli eventi che passano i tagli
+
+#Per compilare ed eseguire ElabData.C
+root -l
+.L ElabData.C+
+ElabData()
+#In questo modo verranno elaborati sia il file della simulazione (simData.root) sia il file dei dati (data.root)
+#I file di output saranno VsimData.root e Vdata.root
+
+#Per visulizzare il contenuto dei file prodotti 
+root -l Vdata.root
+.ls
+AC->Print(), OC->Print() ecc...
+AC->Draw("PtJet") ecc... per visualizzare le distribuzioni delle variabili nell'ntupla
+hDz->Draw() , hEta->Draw() ecc... per visualizzare gli istogrammi prodotti
+
+###################### COMMENTI GENERALI
+
+Dato che l'elaborazione dei file originali data.root (6.3M eventi) e simData.root (1.2M eventi) puo' richiedere diversi minuti, nella cartella sono presenti dei file con numero ridotto di eventi (data_partial.root e simData_partial.root); potrebbero essere utili per fare dei check veloci del codice. 
+In questo caso cambiare le righe finali di ElabData.C in 
+ElabDataFile("simData_partial.root"); 
+ElabDataFile("data_partial.root"); e le righe poco sopra
+if (strcmp(fname, "simData_partial.root") == 0) t->Loop(false);
+else if (strcmp(fname, "data_partial.root") == 0) t->Loop(true);
+
+###################### BIBLIOGRAFIA
+
+-Definizione della variabile EventKind (EvtKnd) per muoni di probe: tabella 7, pag.25, tesi_PajolaArianna.pdf
+
+-Fit in parametro d'impatto: IntroToResearch_Emma.pdf
+
+-Muoni di pile-up: appendice B, pag. 55, tesi_PajolaArianna.pdf
+
+-Misura di produzione b\bar{b}: Tesi_LM_Lusiani_Enrico.pdf
