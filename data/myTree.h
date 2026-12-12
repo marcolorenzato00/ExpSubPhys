@@ -23,6 +23,7 @@
 #include "TLorentzVector.h"
 #include "vector"
 
+using namespace std;
 
 class myTree {
 public :
@@ -290,7 +291,7 @@ public :
 
 private :
   const double mMu=0.105;
-  const double dzCut=0.25;
+  const double dzCut=0.5;
   const double EminPf=10;
   const double EminTk=5;
   const double dEtaPf=0.25;

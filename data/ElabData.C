@@ -25,8 +25,8 @@
 #include "TLatex.h"
 
 int* EvtKnd;
-vector <TH1D*> th1Stack;
-vector <TH2D*> th2Stack;
+std::vector <TH1D*> th1Stack;
+std::vector <TH2D*> th2Stack;
 TH2D* hMuMuMass, * hDrDzOC, * hDrDzSC, * hJetMass, * hJetMassRec;
 TH2D* hDz, * hPt, * hEta;
 TH2D* hPtrPf, * hPtoPf, * hDRiPf, * hDRoPf, * hSxyPf;
@@ -84,7 +84,8 @@ void myTree::Loop(bool data)
 		if (ientry < 0) break;
 		nb = fChain->GetEntry(jentry);   nbytes += nb;
 		// if (Cut(ientry) < 0) continue;
-		if (!data && nBhad != 2) continue; //rimuovere questa condizione se si vogliono analizzare eventi con piu' di due B
+		if (!data) continue;
+		// if (!data && nBhad != 2) continue; //rimuovere questa condizione se si vogliono analizzare eventi con piu' di due B
 
 		double dzTag = GetTagDz();
 		if (dzTag == 999) continue;
@@ -174,13 +175,13 @@ void ElabDataFile(const char* fname = "simData.root") {
 	TFile* simfile = TFile::Open(fname);
 	TTree* tree = (TTree*)simfile->Get("myTree");
 	myTree* t = new myTree(tree);
-	if (strcmp(fname, "simData.root") == 0) t->Loop(false);
-	else if (strcmp(fname, "data.root") == 0) t->Loop(true);
+	if (strcmp(fname, "simData_partial.root") == 0) t->Loop(false);
+	else if (strcmp(fname, "data_partial.root") == 0) t->Loop(true);
 }
 
 void ElabData() {
 
-	ElabDataFile("simData.root");
-	ElabDataFile("data.root");
+	ElabDataFile("simData_partial.root");
+	ElabDataFile("data_partial.root");
         
 }
