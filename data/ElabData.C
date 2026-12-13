@@ -48,7 +48,7 @@ void myTree::Book()
 	f = new TFile(outfname.c_str(), "recreate");
 
 	//histograms
-	hDz = new TH2D("hDz", "Muon Dz wrt Kind", 400, -10., 10., 20, 0.5, 20.5); th2Stack.push_back(hDz);
+	hDz = new TH2D("hDz", "Muon Dz wrt Kind", 4000, -10., 10., 20, 0.5, 20.5); th2Stack.push_back(hDz);
 	hEta = new TH2D("hEta", "Muon Eta wrt Kind", 100, -2.5, 2.5, 20, 0.5, 20.5); th2Stack.push_back(hEta);
 	hSxyPf = new TH2D("hSxyPf", "Muon sXY wrt Kind", 100, -45., 45., 20, 0.5, 20.5); th2Stack.push_back(hSxyPf);
 	hPt = new TH2D("hPt", "Muon Pt wrt Kind", 100, -0., 30., 20, 0.5, 20.5); th2Stack.push_back(hPt);
