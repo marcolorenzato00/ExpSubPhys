@@ -50,7 +50,7 @@ void myTree::Book()
 	//histograms
 	hDz = new TH2D("hDz", "Muon Dz wrt Kind", 4000, -10., 10., 20, 0.5, 20.5); th2Stack.push_back(hDz);
 	hEta = new TH2D("hEta", "Muon Eta wrt Kind", 100, -2.5, 2.5, 20, 0.5, 20.5); th2Stack.push_back(hEta);
-	hSxyPf = new TH2D("hSxyPf", "Muon sXY wrt Kind", 200, -45., 45., 20, 0.5, 20.5); th2Stack.push_back(hSxyPf);
+	hSxyPf = new TH2D("hSxyPf", "Muon sXY wrt Kind", 2000, -45., 45., 20, 0.5, 20.5); th2Stack.push_back(hSxyPf);
 	hPt = new TH2D("hPt", "Muon Pt wrt Kind", 100, -0., 30., 20, 0.5, 20.5); th2Stack.push_back(hPt);
 
 	hPtrPf = new TH2D("hPtrPf", "Muon Pt ratio PF wrt Kind", 100, 0., 1., 20, 0.5, 20.5); th2Stack.push_back(hPtrPf);
@@ -65,9 +65,9 @@ void myTree::Book()
 	hJetMassRec = new TH2D("hJetMassRec", "Massa invariante Rec", 100, 0., 20., 20, 0.5, 20.5); th2Stack.push_back(hJetMassRec);
 
 	// TNtuple
-	AC = new TNtuple("AC", "AC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
-	OC = new TNtuple("OC", "OC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
-	SC = new TNtuple("SC", "SC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
+	AC = new TNtuple("AC", "AC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet:Sxy", 560000);
+	OC = new TNtuple("OC", "OC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet:Sxy", 560000);
+	SC = new TNtuple("SC", "SC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet:Sxy", 560000);
 }
 
 void myTree::Loop(bool data)
@@ -151,7 +151,7 @@ void myTree::Loop(bool data)
 
 			DEta = tlv_bTag->Eta() - tlv_pfj.Eta();
 
-			Float_t vars[16] = {
+			Float_t vars[17] = {
 			    (Float_t)jentry,
 			    (Float_t)EvtKnd,
 			    (Float_t)EtaMuPrb->at(i),
@@ -167,7 +167,8 @@ void myTree::Loop(bool data)
 			    (Float_t)QmQj,
 			    (Float_t)PtMuPrb->at(i),
 			    (Float_t)jetmass,
-			    (Float_t)PtJet
+			    (Float_t)PtJet,
+			    (Float_t)Sxy
 			};
 
 			AC->Fill(vars);
@@ -204,13 +205,13 @@ void ElabDataFile(const char* fname = "simData.root") {
 	TFile* simfile = TFile::Open(fname);
 	TTree* tree = (TTree*)simfile->Get("myTree");
 	myTree* t = new myTree(tree);
-	if (strcmp(fname, "simData_partial.root") == 0) t->Loop(false);
-	else if (strcmp(fname, "data_partial.root") == 0) t->Loop(true);
+	if (strcmp(fname, "simData.root") == 0) t->Loop(false);
+	else if (strcmp(fname, "data-002.root") == 0) t->Loop(true);
 }
 
 void ElabData() {
 
-	ElabDataFile("simData_partial.root");
-	ElabDataFile("data_partial.root");
+	ElabDataFile("simData.root");
+	ElabDataFile("data-002.root");
         
 }
