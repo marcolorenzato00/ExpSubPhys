@@ -50,7 +50,7 @@ void myTree::Book()
 	//histograms
 	hDz = new TH2D("hDz", "Muon Dz wrt Kind", 4000, -10., 10., 20, 0.5, 20.5); th2Stack.push_back(hDz);
 	hEta = new TH2D("hEta", "Muon Eta wrt Kind", 100, -2.5, 2.5, 20, 0.5, 20.5); th2Stack.push_back(hEta);
-	hSxyPf = new TH2D("hSxyPf", "Muon sXY wrt Kind", 100, -45., 45., 20, 0.5, 20.5); th2Stack.push_back(hSxyPf);
+	hSxyPf = new TH2D("hSxyPf", "Muon sXY wrt Kind", 200, -45., 45., 20, 0.5, 20.5); th2Stack.push_back(hSxyPf);
 	hPt = new TH2D("hPt", "Muon Pt wrt Kind", 100, -0., 30., 20, 0.5, 20.5); th2Stack.push_back(hPt);
 
 	hPtrPf = new TH2D("hPtrPf", "Muon Pt ratio PF wrt Kind", 100, 0., 1., 20, 0.5, 20.5); th2Stack.push_back(hPtrPf);
@@ -65,9 +65,9 @@ void myTree::Book()
 	hJetMassRec = new TH2D("hJetMassRec", "Massa invariante Rec", 100, 0., 20., 20, 0.5, 20.5); th2Stack.push_back(hJetMassRec);
 
 	// TNtuple
-	AC = new TNtuple("AC", "AC", "EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
-	OC = new TNtuple("OC", "OC", "EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
-	SC = new TNtuple("SC", "SC", "EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
+	AC = new TNtuple("AC", "AC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
+	OC = new TNtuple("OC", "OC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
+	SC = new TNtuple("SC", "SC", "EvtId:EvtKnd:EtaMuPrb:TagMuPrb:PfIMuPrb:DEta:Vtxmass:ChIMuPrb:Ptr:Pto:dri:dro:QmQj:PtMuPrb:jetmass:PtJet", 560000);
 }
 
 void myTree::Loop(bool data)
@@ -84,8 +84,8 @@ void myTree::Loop(bool data)
 		if (ientry < 0) break;
 		nb = fChain->GetEntry(jentry);   nbytes += nb;
 		// if (Cut(ientry) < 0) continue;
-		if (!data) continue;
-		// if (!data && nBhad != 2) continue; //rimuovere questa condizione se si vogliono analizzare eventi con piu' di due B
+		// if (!data) continue;
+		if (!data && nBhad != 2) continue; //rimuovere questa condizione se si vogliono analizzare eventi con piu' di due B
 
 		double dzTag = GetTagDz();
 		if (dzTag == 999) continue;
@@ -99,7 +99,7 @@ void myTree::Loop(bool data)
 		for (int i = 0; i < nMu; i++) //Loop su tutt i muoni di probe dell'evento
 		{
 
-		  float PtJet = 0, Ptr = 0, Pto = 0, dri = 0, dro = 0, QmQj = 30, jetmass = 0, jetmassrec = 0, DEta = 9, Sxy = 999;
+		  	float PtJet = 0, Ptr = 0, Pto = 0, dri = 0, dro = 0, QmQj = 30, jetmass = 0, jetmassrec = 0, DEta = 9, Sxy = 999;
 
 			if (TagMuPrb->at(i) <= 0.5) continue; // TAG cut
 			int EvtKnd = EventKind(vBcode->at(i), vFromB->at(i));
@@ -151,17 +151,46 @@ void myTree::Loop(bool data)
 
 			DEta = tlv_bTag->Eta() - tlv_pfj.Eta();
 
-			//Riempie le ntuple con le variabili d'interesse per i muoni di probe dell'evento che hanno passato tutti i tagli
-			AC->Fill(EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
+			Float_t vars[16] = {
+			    (Float_t)jentry,
+			    (Float_t)EvtKnd,
+			    (Float_t)EtaMuPrb->at(i),
+			    (Float_t)TagMuPrb->at(i),
+			    (Float_t)PfIMuPrb->at(i),
+			    (Float_t)DEta,
+			    (Float_t)VtxMass,
+			    (Float_t)ChIMuPrb->at(i),
+			    (Float_t)Ptr,
+			    (Float_t)Pto,
+			    (Float_t)dri,
+			    (Float_t)dro,
+			    (Float_t)QmQj,
+			    (Float_t)PtMuPrb->at(i),
+			    (Float_t)jetmass,
+			    (Float_t)PtJet
+			};
 
+			AC->Fill(vars);
+
+			if (EvtKnd < 11) {
+			    OC->Fill(vars);
+			} else if (EvtKnd >= 11) {
+			    SC->Fill(vars);
+			}
+			
+			/*
+			//Riempie le ntuple con le variabili d'interesse per i muoni di probe dell'evento che hanno passato tutti i tagli
+			AC->Fill(jentry, EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
+			
 			//in base alla correlazione di carica tra muProbe e Btag, l'evento viene salvato nell'ntupla OC o SC
 			if (EvtKnd < 11) {
-				OC->Fill(EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
+				OC->Fill(jentry, EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
 			}
-
+			
 			else if (EvtKnd >= 11) {
-				SC->Fill(EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
+				SC->Fill(jentry, EvtKnd, EtaMuPrb->at(i), TagMuPrb->at(i), PfIMuPrb->at(i), DEta, VtxMass, ChIMuPrb->at(i), Ptr, Pto, dri, dro, QmQj, PtMuPrb->at(i), jetmass, PtJet);
 			}
+			*/
 		}//fine for i<nMu
 
 	} //fine for j<nentries
